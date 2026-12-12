@@ -153,3 +153,11 @@ async def test_delchar_needs_confirmation(env):
     assert "удалён" in out
     _, out = await env(PLAYER, "/me")
     assert "/newchar" in out
+
+
+async def test_whoami(env):
+    _, out = await env(GM, "/whoami")
+    assert str(GM) in out and str(CHAT) in out
+    assert "Мастер: да" in out and "Чат в ALLOWED_CHAT_IDS: да" in out
+    _, out = await env(PLAYER, "/whoami")
+    assert "Мастер: нет" in out

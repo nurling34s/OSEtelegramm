@@ -32,6 +32,7 @@ HELP = """<b>Бот для OSE (Classic Fantasy)</b>
 /doors — выломать дверь (X из 6)
 /listen — слух · /search — поиск секретных дверей
 /log — последние броски
+/whoami — показать ваш ID и ID чата (для настройки)
 
 <b>Мастер</b>
 /init — инициатива сторон (d6)
@@ -61,3 +62,22 @@ async def cmd_sheet(message: Message, settings: Settings) -> None:
             inline_keyboard=[[InlineKeyboardButton(text="📜 Открыть лист", url=url)]]
         ),
     )
+
+
+@router.message(Command("whoami"))
+async def cmd_whoami(message: Message, settings: Settings) -> None:
+    """Подсказка для настройки: GM_TELEGRAM_ID и ALLOWED_CHAT_IDS."""
+    user_id = message.from_user.id if message.from_user else None
+    lines = [
+        f"Ваш ID: <code>{user_id}</code>",
+        f"ID чата: <code>{message.chat.id}</code> ({message.chat.type})",
+    ]
+    if message.message_thread_id:
+        lines.append(f"Ветка: <code>{message.message_thread_id}</code>")
+    lines.append("Мастер: " + ("да" if user_id in settings.gm_ids else "нет"))
+    if settings.allowed_chat_ids:
+        allowed = message.chat.id in settings.allowed_chat_ids
+        lines.append("Чат в ALLOWED_CHAT_IDS: " + ("да" if allowed else "нет"))
+    else:
+        lines.append("ALLOWED_CHAT_IDS не задан: бот отвечает в любых чатах")
+    await message.reply("\n".join(lines))
