@@ -10,15 +10,9 @@ from ...db import repo
 from ...rules import dice
 from .. import format as fmt
 from ..context import NO_CHARACTER, args_of, target_character
-from ..fields import FieldError, apply_delta, apply_field, parse_set_args
+from ..fields import KINDS, FieldError, apply_delta, apply_field, parse_set_args
 
 router = Router()
-
-KINDS = {
-    "melee": "melee", "ближний": "melee", "ближнее": "melee", "бл": "melee", "м": "melee",
-    "missile": "missile", "дальний": "missile", "дальнее": "missile", "дальн": "missile",
-    "д": "missile",
-}  # fmt: skip
 
 
 @router.message(Command("newchar"))

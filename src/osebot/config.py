@@ -28,6 +28,7 @@ class Settings:
     webhook_url: str | None
     webhook_secret: str | None
     port: int
+    bot_app_name: str | None = None
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -43,4 +44,5 @@ class Settings:
             webhook_url=(env.get("WEBHOOK_URL") or "").rstrip("/") or None,
             webhook_secret=env.get("WEBHOOK_SECRET") or None,
             port=int(env.get("PORT", "8080")),
+            bot_app_name=env.get("BOT_APP_NAME") or None,
         )

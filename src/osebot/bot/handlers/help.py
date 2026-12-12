@@ -1,12 +1,16 @@
 from aiogram import Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import Message
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+
+from ...config import Settings
+from ...webapp.auth import encode_context
 
 router = Router()
 
 HELP = """<b>Бот для OSE (Classic Fantasy)</b>
 
 <b>Персонаж</b>
+/sheet — открыть лист с кнопками бросков (Mini App)
 /newchar Имя, Класс, Уровень — создать
 /set str 16 dex 12 hp 7 ac 5 thac0 19 — заполнить лист
   поля: str int wis dex con cha · hp hpmax ac thac0 level xp gold
@@ -40,3 +44,20 @@ HELP = """<b>Бот для OSE (Classic Fantasy)</b>
 @router.message(Command("help"))
 async def cmd_help(message: Message) -> None:
     await message.reply(HELP)
+
+
+@router.message(Command("sheet"))
+async def cmd_sheet(message: Message, settings: Settings) -> None:
+    if not settings.bot_app_name:
+        await message.reply("Mini App не настроен (нет BOT_APP_NAME). Пока работают команды: /help")
+        return
+    me = await message.bot.me()
+    # Результаты бросков из Mini App придут ответом на это сообщение — в ту же ветку комментариев.
+    param = encode_context(message.chat.id, message.message_thread_id or message.message_id)
+    url = f"https://t.me/{me.username}/{settings.bot_app_name}?startapp={param}"
+    await message.reply(
+        "Лист персонажа:",
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="📜 Открыть лист", url=url)]]
+        ),
+    )

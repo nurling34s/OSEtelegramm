@@ -15,5 +15,7 @@ services:
         sync: false
       - key: WEBHOOK_URL         # https://<имя-сервиса>.onrender.com
         sync: false
+      - key: BOT_APP_NAME        # короткое имя Mini App из BotFather (/newapp)
+        sync: false
       - key: WEBHOOK_SECRET
         generateValue: true

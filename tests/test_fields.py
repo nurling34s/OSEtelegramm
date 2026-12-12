@@ -48,3 +48,14 @@ def test_delta():
     assert fields.apply_delta(5, "=8", 0, 10) == 8
     with pytest.raises(fields.FieldError):
         fields.apply_delta(5, "3", 0, 10)
+
+
+def test_hpmax_keeps_full_health_and_clamps():
+    c = make()
+    fields.apply_field(c, "hpmax", "7")
+    assert (c.hp_cur, c.hp_max) == (7, 7)
+    c.hp_cur = 3
+    fields.apply_field(c, "hpmax", "9")
+    assert (c.hp_cur, c.hp_max) == (3, 9)
+    fields.apply_field(c, "hpmax", "2")
+    assert (c.hp_cur, c.hp_max) == (2, 2)

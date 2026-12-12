@@ -47,6 +47,13 @@ SAVES: dict[str, tuple[str, str]] = {
 }
 
 
+KINDS = {
+    "melee": "melee", "ближний": "melee", "ближнее": "melee", "бл": "melee", "м": "melee",
+    "missile": "missile", "дальний": "missile", "дальнее": "missile", "дальн": "missile",
+    "д": "missile",
+}  # fmt: skip
+
+
 class FieldError(ValueError):
     pass
 
@@ -70,8 +77,9 @@ def apply_field(char: Character, key: str, value: str) -> str:
         return f"ХП = {number}/{number}"
     if key in ("hpmax", "хпмакс"):
         number = _to_int(value, 1, 9999)
+        was_full = char.hp_cur >= char.hp_max
         char.hp_max = number
-        char.hp_cur = min(char.hp_cur, number)
+        char.hp_cur = number if was_full else min(char.hp_cur, number)
         return f"Максимум ХП = {number}"
 
     if key in INT_FIELDS:
