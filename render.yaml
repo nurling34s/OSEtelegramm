@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ose-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL        # строка пулера Supabase (Transaction pooler)
+        sync: false
+      - key: GM_TELEGRAM_ID      # Telegram ID мастера (можно несколько через запятую)
+        sync: false
+      - key: ALLOWED_CHAT_IDS    # ID группы обсуждений канала, например -1001234567890
+        sync: false
+      - key: WEBHOOK_URL         # https://<имя-сервиса>.onrender.com
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
